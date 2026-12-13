@@ -1,0 +1,27 @@
+{
+  "name": "ジュギョウキロク｜授業のふりかえり帳",
+  "short_name": "ジュギョウキロク",
+  "description": "授業のあとに「うまくいった／いかなかった／来年の自分へ」を1分で記録。クラス・単元・時は前回から自動で続きます。単元ごとに年度をまたいで並べて見られるので、次に同じ単元を教えるとき、去年の自分のメモがそのまま指導の改善に。キーワード検索・手",
+  "id": "/jugyou-kiroku/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#1e40af",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
