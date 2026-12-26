@@ -195,7 +195,7 @@ function demo(){const E=(d,cls,unit,h,title,good,bad,next,m,tags=[])=>({id:uid()
 function defaults(){return {v:1,es:demo(),tab:'write',q:'',unitSel:''}}
 let S=defaults();
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存できませんでした')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('保存できませんでした')}}
 const fy=d=>{const x=parseD(d);return x.getMonth()>=3?x.getFullYear():x.getFullYear()-1};
 const wa=y=>`R${y-2018}`;
 const sorted=()=>S.es.slice().sort((a,b)=>b.d.localeCompare(a.d)||(b.h-a.h));
@@ -240,7 +240,7 @@ const ACT={
   async delD(){if(await confirmBox('この記録を消しますか？','消す','warn')){S.es=S.es.filter(e=>e.id!==DRAFT.id);DRAFT=null;save();render()}},
   csv(){downloadCSV('授業のふりかえり.csv',[['日','クラス','単元','時','内容','手ごたえ','よかった','課題','次へ','タグ'],...sorted().map(e=>[e.d,e.cls,e.unit,e.h,e.title,e.m||'',e.good,e.bad,e.next,(e.tags||[]).join(' ')])])},
   exp(){download(`授業のふりかえり_${ymd(new Date())}.json`,JSON.stringify({app:'jugyou-kiroku',es:S.es}))},
-  async imp(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parsef.text;if(j.app!=='jugyou-kiroku')throw 0;const ids=new Set(S.es.map(e=>e.id));let n=0;j.es.forEach(e=>{if(!ids.has(e.id)){S.es.push(e);n++}});save();render();toast(`${n}件 足しました`)}catch(e){toast('読みこめませんでした')}},
+  async imp(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parse(f.text);if(j.app!=='jugyou-kiroku')throw 0;const ids=new Set(S.es.map(e=>e.id));let n=0;j.es.forEach(e=>{if(!ids.has(e.id)){S.es.push(e);n++}});render();save()&&toast(`${n}件 足しました`)}catch(e){toast('読みこめませんでした')}},
   printU(){const u=S.unitSel;const es=S.es.filter(e=>e.unit===u&&e.next).sort((a,b)=>(+a.h-+b.h)||a.d.localeCompare(b.d));printHTML(`<div style="font-family:sans-serif;font-size:10.5pt"><div style="font-size:15pt;font-weight:900;border-bottom:.5mm solid #000;margin-bottom:3mm">${esc(u)}　次に教えるときのメモ</div><table style="width:100%;border-collapse:collapse">${es.map(e=>`<tr><td style="border:.3mm solid #000;padding:1.5mm;width:16mm;text-align:center">${e.h||''}時</td><td style="border:.3mm solid #000;padding:1.5mm;width:30mm">${jpD(e.d)} ${esc(e.cls)}</td><td style="border:.3mm solid #000;padding:1.5mm">${esc(e.next)}${e.bad?`<div style="color:#666;font-size:9pt">△ ${esc(e.bad)}</div>`:''}</td></tr>`).join('')}</table></div>`)}};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;save();render();return}
   const ed=e.target.closest('[data-ed]');if(ed){DRAFT=clone(S.es.find(x=>x.id===ed.dataset.ed));S.tab='write';render();scrollTo(0,0);return}
