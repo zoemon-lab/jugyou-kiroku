@@ -223,9 +223,14 @@ function vWrite(){if(!DRAFT)DRAFT=nextDraft();const d=DRAFT;const cls=[...new Se
    <div class="row" style="margin-top:8px"><button class="btn main" data-act="saveD">${S.es.some(e=>e.id===d.id)?'更新する':'記録する'}</button>${S.es.some(e=>e.id===d.id)?'<button class="btn warn sm" data-act="delD">消す</button>':''}<button class="btn ghost sm" data-act="newD">新しく書く</button></div></div>
    ${past.length?`<div class="card"><h2>📖 前の年の同じ時間<span class="sub">${esc(d.unit)} ${d.h}時間目</span></h2>${past.map(e=>entHTML(e,false)).join('')}</div>`:''}
    ${same.length?`<div class="card"><h2>今年のほかのクラス</h2>${same.map(e=>entHTML(e,false)).join('')}</div>`:''}`}
-function vList(){const q=S.q.trim().toLowerCase();const L=sorted().filter(e=>!q||[e.cls,e.unit,e.title,e.good,e.bad,e.next,...(e.tags||[])].join(' ').toLowerCase().includes(q));const ms=sorted().slice(0,40).reverse();
-  $('#main').innerHTML=`<div class="card"><div class="row"><input class="inp" id="q" placeholder="さがす（ことば・タグ・クラス）" value="${esc(S.q)}" style="flex:1"><span class="small muted">${L.length}件</span><button class="btn sm ghost" data-act="csv">CSV</button><button class="btn sm ghost" data-act="exp">書き出す</button><button class="btn sm ghost" data-act="imp">読む</button></div>
-   ${ms.length>2?`<div class="small muted" style="margin-top:8px">最近の手ごたえ</div><div class="tl">${ms.map(e=>`<i style="height:${(e.m||0)/5*100}%" title="${jpD(e.d)} ${esc(e.cls)} ${MOOD[e.m]||''}"></i>`).join('')}</div>`:''}</div>${L.map(e=>entHTML(e)).join('')||'<div class="empty">ありません</div>'}`}
+function hits(){const q=S.q.trim().toLowerCase();return sorted().filter(e=>!q||[e.cls,e.unit,e.title,e.good,e.bad,e.next,...(e.tags||[])].join(' ').toLowerCase().includes(q))}
+const cntT=L=>`${L.length}件`;
+const lstHTML=L=>L.map(e=>entHTML(e)).join('')||'<div class="empty">ありません</div>';
+// 結果の所だけ書きかえる（入力らんを作り直すと、かな漢字の変換がとぎれるため）
+function upList(){const h=$('#lst');if(!h)return;const L=hits();$('#fn').textContent=cntT(L);h.innerHTML=lstHTML(L)}
+function vList(){const L=hits();const ms=sorted().slice(0,40).reverse();
+  $('#main').innerHTML=`<div class="card"><div class="row"><input class="inp" id="q" placeholder="さがす（ことば・タグ・クラス）" value="${esc(S.q)}" style="flex:1"><span class="small muted" id="fn">${cntT(L)}</span><button class="btn sm ghost" data-act="csv">CSV</button><button class="btn sm ghost" data-act="exp">書き出す</button><button class="btn sm ghost" data-act="imp">読む</button></div>
+   ${ms.length>2?`<div class="small muted" style="margin-top:8px">最近の手ごたえ</div><div class="tl">${ms.map(e=>`<i style="height:${(e.m||0)/5*100}%" title="${jpD(e.d)} ${esc(e.cls)} ${MOOD[e.m]||''}"></i>`).join('')}</div>`:''}</div><div id="lst">${lstHTML(L)}</div>`}
 function vUnit(){const us=units();const u=S.unitSel&&us.includes(S.unitSel)?S.unitSel:us[0];S.unitSel=u;const es=S.es.filter(e=>e.unit===u);const hs=[...new Set(es.map(e=>+e.h||0))].sort((a,b)=>a-b);
   $('#main').innerHTML=`<div class="card"><div class="row"><select class="inp b" id="uSel">${us.map(x=>`<option ${x===u?'selected':''}>${esc(x)}</option>`).join('')}</select><button class="btn sm" data-act="printU">🖨 この単元の「次へ」を印刷</button></div><p class="small muted">年度をまたいで、時間ごとに並べます。来年同じ単元を教えるときに。</p></div>
    ${hs.map(h=>`<div class="card"><h2>${h?h+'時間目':'時間の記入なし'}</h2>${es.filter(e=>(+e.h||0)===h).sort((a,b)=>b.d.localeCompare(a.d)).map(e=>entHTML(e,false)).join('')}</div>`).join('')||'<div class="empty">記録がありません</div>'}`}
@@ -243,7 +248,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
   const c=e.target.closest('[data-cls]');if(c){const keep={good:DRAFT.good,bad:DRAFT.bad,next:DRAFT.next,m:DRAFT.m};DRAFT={...nextDraft(c.dataset.cls),...keep};render();return}
   const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]&&!a.closest('dialog'))ACT[a.dataset.act](a)});
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset.w){const k=el.dataset.w;DRAFT[k]=k==='h'?+el.value||0:k==='tags'?el.value.split(/\s+/).filter(Boolean):el.value;return}
-  if(el.id==='q'){S.q=el.value;clearTimeout(window._t);window._t=setTimeout(()=>{render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)}});
+  if(el.id==='q'){S.q=el.value;clearTimeout(window._t);window._t=setTimeout(upList,250)}});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset.w&&['unit','h','cls','d'].includes(el.dataset.w)){render();return}if(el.id==='uSel'){S.unitSel=el.value;save();render()}});
 $('#logo').onclick=()=>{S.tab='write';render()};
 load();render();registerSW();
